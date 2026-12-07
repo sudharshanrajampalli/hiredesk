@@ -1,6 +1,6 @@
 # HireDesk Interview Management
 
-HireDesk is a browser-based interview management dashboard stored in a single `index.html` file. It allows recruiters to manage candidates, upload resumes, schedule interviews, record panel availability, export data, and create calendar or email actions.
+HireDesk is a browser-based interview management dashboard with a small Node.js backend for AI resume summaries. It allows recruiters to manage candidates, upload resumes, schedule interviews, record panel availability, export data, and create calendar or email actions.
 
 ## Main Features
 
@@ -8,10 +8,13 @@ HireDesk is a browser-based interview management dashboard stored in a single `i
 - Track scheduled, interviewed, selected, and rejected candidates
 - Store candidate contact, position, department, manager, address, and date of birth
 - Upload and open candidate resumes in a new browser tab
+- Request an AI-generated, factual resume summary for a candidate
 - Maintain interview dates, interview times, and reminder preferences
 - Enter meeting links and required participant email addresses
 - View interviews in a monthly calendar
 - Change candidate status directly from the candidate table
+- Validate mobile numbers and non-negative interview round counts
+- Automatically synchronize candidate status with outcome and interview stage
 - Add panel member availability by candidate, date, and time range
 - Schedule interviews and open Gmail with recipients and meeting details pre-filled
 - Export candidate data and resumes together
@@ -22,15 +25,22 @@ HireDesk is a browser-based interview management dashboard stored in a single `i
 
 ```text
 website/
-├── index.html  # Complete application: HTML, CSS, and JavaScript
-└── README.md   # Project documentation
+├── index.html  # Dashboard markup
+├── styles.css  # Application styling and responsive layout
+├── app.js      # Candidate, interview, calendar, and export logic
+├── server.js   # Local web server and resume-summary API
+├── package-lock.json
+├── package.json
+├── test/
+│   └── server.test.js
+└── README.md
 ```
 
 ## How the Code Works
 
 ### HTML
 
-`index.html` contains the complete dashboard layout:
+`index.html` contains the dashboard layout:
 
 - Header and navigation
 - Candidate statistics
@@ -41,7 +51,7 @@ website/
 
 ### CSS
 
-The styles are embedded in the `<style>` section of `index.html`. They define:
+The styles are in `styles.css`. They define:
 
 - Candidate dashboard layout
 - Responsive desktop and mobile behavior
@@ -54,7 +64,7 @@ The styles are embedded in the `<style>` section of `index.html`. They define:
 
 ### JavaScript
 
-The application logic is embedded in the final `<script>` section.
+The application logic is in `app.js`.
 
 Important parts include:
 
@@ -68,19 +78,30 @@ Important parts include:
 - `scheduleAvailability()` schedules an interview and opens Gmail
 - `changePersonStatus()` updates candidate status directly
 
+The local API in `server.js` extracts text from a selected resume and requests a short summary from OpenAI. It does not store resume files on the server. Candidate data and generated summaries remain in browser `localStorage`.
+
 ## Candidate Form Fields
 
 The candidate form includes:
 
-- Full name
+- Candidate name
 - Candidate ID
-- Email and phone
-- Job position and department
+- Email ID and candidate mobile number
+- Hiring role and department
+- Package and location
+- Experienced / Fresher
+- Sourced and screened stage
+- Interviewed stage and number of interview rounds
+- Onboarded / Rejected outcome
+- Pipeline / Hold status
+- Workflow remark and candidate remark
+- Resume
 - Date of birth
 - Address
 - Interview date and time
 - Reminder period
 - Resume file
+- AI-generated resume summary (editable)
 - Candidate status
 - Reporting manager
 - Meeting link
@@ -98,6 +119,10 @@ Supported file selections:
 - DOC
 - DOCX
 - TXT
+
+Use **Review resume with AI** to request a short, factual summary. Resume text is sent to OpenAI only after the recruiter clicks the button. The feature summarizes job-related information and does not score candidates or recommend hiring decisions. Check that you have permission to process and share each resume with your AI provider before using this feature.
+
+The OpenAI API key must be configured on the backend; never put it in `app.js` or other browser code. OpenAI may process submitted resume text under the terms of the account and service being used.
 
 ## Panel Member Availability
 
@@ -152,6 +177,7 @@ Candidate exports include:
 - Meeting link
 - Required member emails
 - Resume filename
+- AI resume summary
 
 ## External Libraries
 
@@ -179,32 +205,32 @@ Clearing browser data or using another device/browser will not retain the saved 
 
 ## Running the Website
 
-Open `index.html` directly in a browser, or host the `website` folder with:
-
-- GitHub Pages
-- Netlify
-- Vercel
-- Any static web host
-
-For local development with VS Code:
+Install Node.js 20 or newer, then install dependencies and start the combined app and API:
 
 ```powershell
-cd C:\Users\sudha\Downloads\hiredesk-website\website
-python -m http.server 8000
+npm install
+$env:OPENAI_API_KEY = "your-server-side-api-key"
+npm start
 ```
 
-Then open:
+Open the app through this local backend (not directly from `index.html` or VS Code Live Server):
 
 ```text
-http://localhost:8000
+http://127.0.0.1:8000
+```
+
+For other deployments, host the frontend and backend together or configure a same-origin API proxy. The static-only hosting options do not provide the resume-review API by themselves. Do not expose this development backend to the public internet without authentication, rate limiting, and appropriate privacy controls.
+
+Run the backend tests with:
+
+```powershell
+npm test
 ```
 
 ## Recommended Next Upgrade
 
-For production use, replace browser `localStorage` with a database and server, and add:
+For production use, add authentication and authorization, rate limiting, a secure deployment configuration, and appropriate retention controls before exposing the API publicly. The candidate records still use browser `localStorage`; a shared database can be added if team-wide access is needed. Other potential upgrades include:
 
-- User login and permissions
-- Server-side resume storage
 - Google OAuth calendar synchronization
 - Automatic email delivery
 - Shared team availability
