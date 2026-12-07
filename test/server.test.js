@@ -51,3 +51,56 @@ test('serves the app and returns an explicit configuration error without an API 
   assert.equal(response.status, 503);
   assert.match((await response.json()).error, /OPENAI_API_KEY/);
 });
+
+test('returns a resume summary and extracted candidate fields', async t => {
+  const expectedReview = {
+    summary: 'Software engineer experienced in JavaScript and database development.',
+    name: 'Riya Sharma',
+    email: 'riya@example.com',
+    phone: '+91 9876543210',
+    position: '',
+    department: '',
+    package: '',
+    location: 'Pune',
+    experienceType: 'Experienced'
+  };
+  const server = createServer({
+    apiKey: 'test-key',
+    fetchImplementation: async (url, options) => {
+      assert.equal(url, 'https://api.openai.com/v1/chat/completions');
+      assert.equal(options.headers.Authorization, 'Bearer test-key');
+      const request = JSON.parse(options.body);
+      assert.match(request.messages[1].content, /resume text/i);
+      return new Response(JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(expectedReview) } }]
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+
+  const content = 'Riya Sharma. Software engineer experienced in JavaScript and database development.';
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/api/resume-summary`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fileName: 'resume.txt',
+      resumeDataUrl: `data:text/plain;base64,${Buffer.from(content).toString('base64')}`
+    })
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    summary: expectedReview.summary,
+    fields: {
+      name: 'Riya Sharma',
+      email: 'riya@example.com',
+      phone: '+91 9876543210',
+      position: '',
+      department: '',
+      package: '',
+      location: 'Pune',
+      experienceType: 'Experienced'
+    }
+  });
+});

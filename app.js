@@ -155,8 +155,16 @@ const STORAGE_KEY='hiredesk-persons';
         const response=await fetch('/api/resume-summary',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fileName,resumeDataUrl,role:document.getElementById('position').value.trim(),department:document.getElementById('department').value.trim()})});
         const result=await response.json();
         if(!response.ok)throw new Error(result.error||'Resume review failed');
-        document.getElementById('resumeSummary').value=result.summary;
-        toast('Resume summary generated. Save the candidate to keep it.');
+        const fieldMap={name:'name',email:'email',phone:'phone',position:'position',department:'department',package:'package',location:'location',experienceType:'experienceType'};
+        let filled=0;
+        Object.entries(fieldMap).forEach(([key,id])=>{
+          const input=document.getElementById(id);
+          const value=result.fields?.[key];
+          if(!input.value.trim()&&typeof value==='string'&&value.trim()){input.value=value.trim();filled++}
+        });
+        const summaryField=document.getElementById('resumeSummary');
+        if(!summaryField.value.trim()&&typeof result.summary==='string'){summaryField.value=result.summary}
+        toast(`${filled} blank candidate field${filled===1?'':'s'} filled. Review the details and save.`);
       }catch(error){
         const wrongOrigin=window.location.protocol==='file:'||window.location.port!=='8000';
         const message=wrongOrigin
@@ -164,7 +172,7 @@ const STORAGE_KEY='hiredesk-persons';
           :'Could not connect to the HireDesk review API. Check that npm start is running, then retry.';
         toast(error instanceof TypeError||error.message==='Failed to fetch'?message:error.message||message);
       }
-      finally{button.disabled=false;button.textContent='Review resume with AI'}
+      finally{button.disabled=false;button.textContent='Extract details & summarize'}
     });
     document.getElementById('searchInput').addEventListener('input',render);
     document.getElementById('clearBtn').addEventListener('click',()=>{if(people.length&&confirm('Clear all candidate records?')){people=[];save();toast('All records cleared')}});

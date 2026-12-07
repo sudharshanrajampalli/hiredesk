@@ -8,7 +8,7 @@ HireDesk is a browser-based interview management dashboard with a small Node.js 
 - Track scheduled, interviewed, selected, and rejected candidates
 - Store candidate contact, position, department, manager, address, and date of birth
 - Upload and open candidate resumes in a new browser tab
-- Request an AI-generated, factual resume summary for a candidate
+- Extract candidate details and request an AI-generated, factual resume summary
 - Maintain interview dates, interview times, and reminder preferences
 - Enter meeting links and required participant email addresses
 - View interviews in a monthly calendar
@@ -78,7 +78,7 @@ Important parts include:
 - `scheduleAvailability()` schedules an interview and opens Gmail
 - `changePersonStatus()` updates candidate status directly
 
-The local API in `server.js` extracts text from a selected resume and requests a short summary from OpenAI. It does not store resume files on the server. Candidate data and generated summaries remain in browser `localStorage`.
+The local API in `server.js` extracts text from a selected resume and requests a short summary plus explicitly stated candidate details from OpenAI. It fills only blank form fields, preserving recruiter-entered values. It does not store resume files on the server. Candidate data and generated summaries remain in browser `localStorage`.
 
 ## Candidate Form Fields
 
@@ -120,7 +120,7 @@ Supported file selections:
 - DOCX
 - TXT
 
-Use **Review resume with AI** to request a short, factual summary. Resume text is sent to OpenAI only after the recruiter clicks the button. The feature summarizes job-related information and does not score candidates or recommend hiring decisions. Check that you have permission to process and share each resume with your AI provider before using this feature.
+Use **Extract details & summarize** to request a short, factual summary and extract name, contact details, location, and other fields only when explicitly stated in the resume. The target hiring role, department, package, and experienced/fresher classification are not inferred. Resume text is sent to OpenAI only after the recruiter clicks the button. The feature does not score candidates or recommend hiring decisions. Check that you have permission to process and share each resume with your AI provider before using this feature.
 
 The OpenAI API key must be configured on the backend; never put it in `app.js` or other browser code. OpenAI may process submitted resume text under the terms of the account and service being used.
 
