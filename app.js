@@ -141,8 +141,10 @@ const STORAGE_KEY='hiredesk-persons';
     document.getElementById('addBtn').addEventListener('click',openAdd);
     document.getElementById('closeDialog').addEventListener('click',()=>dialog.close());
     document.getElementById('cancelDialog').addEventListener('click',()=>dialog.close());
-    document.getElementById('reviewResumeBtn').addEventListener('click',async()=>{
-      const button=document.getElementById('reviewResumeBtn');
+    const reviewResumeButton=document.getElementById('reviewResumeBtn');
+    async function reviewSelectedResume(){
+      const button=reviewResumeButton;
+      if(button.disabled)return;
       const file=document.getElementById('resume').files[0];
       const existing=editingId&&people.find(person=>person.id===editingId);
       const fileName=file?.name||existing?.resumeName||'';
@@ -173,6 +175,10 @@ const STORAGE_KEY='hiredesk-persons';
         toast(error instanceof TypeError||error.message==='Failed to fetch'?message:error.message||message);
       }
       finally{button.disabled=false;button.textContent='Extract details & summarize'}
+    }
+    reviewResumeButton.addEventListener('click',reviewSelectedResume);
+    document.getElementById('resume').addEventListener('change',event=>{
+      if(event.target.files.length)reviewSelectedResume();
     });
     document.getElementById('searchInput').addEventListener('input',render);
     document.getElementById('clearBtn').addEventListener('click',()=>{if(people.length&&confirm('Clear all candidate records?')){people=[];save();toast('All records cleared')}});

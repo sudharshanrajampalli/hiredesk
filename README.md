@@ -86,7 +86,7 @@ The candidate form includes:
 
 - Candidate name
 - Candidate ID
-- Email ID and candidate mobile number
+- Email ID and required candidate mobile number
 - Hiring role and department
 - Package and location
 - Experienced / Fresher
@@ -120,7 +120,7 @@ Supported file selections:
 - DOCX
 - TXT
 
-Use **Extract details & summarize** to request a short, factual summary and extract name, contact details, location, and other fields only when explicitly stated in the resume. The target hiring role, department, package, and experienced/fresher classification are not inferred. Resume text is sent to OpenAI only after the recruiter clicks the button. The feature does not score candidates or recommend hiring decisions. Check that you have permission to process and share each resume with your AI provider before using this feature.
+Selecting a resume automatically requests a short, factual summary and extracts name, contact details, location, and other fields only when explicitly stated in the resume. The target hiring role, department, package, and experienced/fresher classification are not inferred. Extracted values are added only to blank fields; review them before saving. The **Extract details & summarize** button can retry the extraction. Resume text is sent to OpenAI after a resume is selected. The feature does not score candidates or recommend hiring decisions. Check that you have permission to process and share each resume with your AI provider before using this feature.
 
 The OpenAI API key must be configured on the backend; never put it in `app.js` or other browser code. OpenAI may process submitted resume text under the terms of the account and service being used.
 
