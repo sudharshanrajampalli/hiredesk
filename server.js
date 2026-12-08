@@ -250,4 +250,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, extractResumeText };
+module.exports = { createServer, extractResumeText, requestResumeReview };

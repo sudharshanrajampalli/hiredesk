@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createServer, extractResumeText } = require('../server');
+const { createHandler } = require('../api/resume-summary');
 
 test('extracts readable text from a text resume', async () => {
   const content = 'Experienced software engineer with skills in JavaScript and databases.';
@@ -91,6 +92,85 @@ test('returns a resume summary and extracted candidate fields', async t => {
 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
+    summary: expectedReview.summary,
+    fields: {
+      name: 'Riya Sharma',
+      email: 'riya@example.com',
+      phone: '+91 9876543210',
+      position: '',
+      department: '',
+      package: '',
+      location: 'Pune',
+      experienceType: 'Experienced'
+    }
+  });
+});
+
+test('Vercel function explains missing API key configuration', async () => {
+  const handler = createHandler({ apiKey: '' });
+  const response = {
+    statusCode: 0,
+    body: null,
+    setHeader() {},
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(value) {
+      this.body = value;
+      return this;
+    }
+  };
+
+  await handler({ method: 'POST', body: {} }, response);
+
+  assert.equal(response.statusCode, 503);
+  assert.match(response.body.error, /Vercel Project Settings/);
+});
+
+test('Vercel function returns extracted resume fields', async () => {
+  const expectedReview = {
+    summary: 'Software engineer skilled in JavaScript and databases.',
+    name: 'Riya Sharma',
+    email: 'riya@example.com',
+    phone: '+91 9876543210',
+    position: '',
+    department: '',
+    package: '',
+    location: 'Pune',
+    experienceType: 'Experienced'
+  };
+  const handler = createHandler({
+    apiKey: 'test-key',
+    fetchImplementation: async () => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify(expectedReview) } }]
+    }), { status: 200 })
+  });
+  const response = {
+    statusCode: 0,
+    body: null,
+    setHeader() {},
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(value) {
+      this.body = value;
+      return this;
+    }
+  };
+  const content = 'Riya Sharma. Software engineer skilled in JavaScript and databases.';
+
+  await handler({
+    method: 'POST',
+    body: {
+      fileName: 'resume.txt',
+      resumeDataUrl: `data:text/plain;base64,${Buffer.from(content).toString('base64')}`
+    }
+  }, response);
+
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body, {
     summary: expectedReview.summary,
     fields: {
       name: 'Riya Sharma',

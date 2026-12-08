@@ -29,6 +29,8 @@ website/
 ├── styles.css  # Application styling and responsive layout
 ├── app.js      # Candidate, interview, calendar, and export logic
 ├── server.js   # Local web server and resume-summary API
+├── api/
+│   └── resume-summary.js  # Vercel serverless resume-review endpoint
 ├── package-lock.json
 ├── package.json
 ├── test/
@@ -78,7 +80,7 @@ Important parts include:
 - `scheduleAvailability()` schedules an interview and opens Gmail
 - `changePersonStatus()` updates candidate status directly
 
-The local API in `server.js` extracts text from a selected resume and requests a short summary plus explicitly stated candidate details from OpenAI. It fills only blank form fields, preserving recruiter-entered values. It does not store resume files on the server. Candidate data and generated summaries remain in browser `localStorage`.
+The APIs in `server.js` and `api/resume-summary.js` extract text from a selected resume and request a short summary plus explicitly stated candidate details from OpenAI. The latter is the Vercel serverless endpoint. The app fills only blank form fields, preserving recruiter-entered values. It does not store resume files on the server. Candidate data and generated summaries remain in browser `localStorage`.
 
 ## Candidate Form Fields
 
@@ -205,7 +207,9 @@ Clearing browser data or using another device/browser will not retain the saved 
 
 ## Running the Website
 
-Install Node.js 20 or newer, then install dependencies and start the combined app and API:
+For Vercel, import the repository with the project root set to this folder. Vercel deploys `api/resume-summary.js` as the `/api/resume-summary` function. In the Vercel project settings, add `OPENAI_API_KEY` as an environment variable for Production (and Preview if required), then redeploy. Resume review accepts files up to 3 MB because the file is sent as Base64 JSON. Keep the key out of frontend files and Git.
+
+For local development, install Node.js 20 or newer, then install dependencies and start the combined app and API:
 
 ```powershell
 npm install
@@ -219,7 +223,7 @@ Open the app through this local backend (not directly from `index.html` or VS Co
 http://127.0.0.1:8000
 ```
 
-For other deployments, host the frontend and backend together or configure a same-origin API proxy. The static-only hosting options do not provide the resume-review API by themselves. Do not expose this development backend to the public internet without authentication, rate limiting, and appropriate privacy controls.
+For other deployments, host the frontend and backend together or configure a same-origin API proxy. Static-only hosting does not provide the resume-review API by itself. Do not expose this development backend to the public internet without authentication, rate limiting, and appropriate privacy controls.
 
 Run the backend tests with:
 

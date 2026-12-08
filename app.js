@@ -149,6 +149,8 @@ const STORAGE_KEY='hiredesk-persons';
       const existing=editingId&&people.find(person=>person.id===editingId);
       const fileName=file?.name||existing?.resumeName||'';
       if(file&&file.size>5*1024*1024){toast('Resume must be 5 MB or smaller');return}
+      const resumeSize=file?.size||(existing?.resumeDataUrl?Math.floor(existing.resumeDataUrl.length*3/4):0);
+      if(resumeSize>3*1024*1024){toast('Resume review supports files up to 3 MB');return}
       if(!/\.(pdf|doc|docx|txt)$/i.test(fileName)){toast('Resume review supports PDF, DOC, DOCX, and TXT files');return}
       if(!file&&!existing?.resumeDataUrl){toast('Choose a resume file before requesting a review');return}
       button.disabled=true;button.textContent='Reviewing...';
