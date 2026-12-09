@@ -54,6 +54,10 @@ async function readJson(request) {
   }
 }
 
+function normalizeApiKey(value) {
+  return typeof value === 'string' ? value.trim().replace(/^Bearer\s+/i, '').trim() : '';
+}
+
 async function extractResumeText(fileName, dataUrl) {
   if (typeof fileName !== 'string' || typeof dataUrl !== 'string') {
     const error = new Error('A resume file is required');
@@ -146,6 +150,9 @@ async function requestResumeReview({ apiKey, model, role, department, resumeText
   if (!response.ok) {
     const error = new Error(`OpenAI request failed with status ${response.status}`);
     error.status = 502;
+    if (response.status === 401) {
+      error.publicMessage = 'OpenAI rejected OPENAI_API_KEY. Verify it is a valid, active API key without a Bearer prefix in Vercel Project Settings > Environment Variables, then redeploy.';
+    }
     throw error;
   }
 
@@ -181,7 +188,7 @@ async function requestResumeReview({ apiKey, model, role, department, resumeText
 }
 
 function createServer(options = {}) {
-  const apiKey = options.apiKey ?? process.env.OPENAI_API_KEY;
+  const apiKey = normalizeApiKey(options.apiKey ?? process.env.OPENAI_API_KEY);
   const model = options.model ?? process.env.OPENAI_MODEL ?? 'gpt-4o-mini';
   const fetchImplementation = options.fetchImplementation ?? fetch;
 
@@ -212,7 +219,8 @@ function createServer(options = {}) {
       } catch (error) {
         const status = Number.isInteger(error.status) ? error.status : 422;
         if (status >= 500) console.error('Resume summary request failed:', error.message);
-        sendJson(response, status, { error: status >= 500 ? 'Resume review failed. Check the server configuration and try again.' : error.message });
+        const message = error.publicMessage || (status >= 500 ? 'Resume review failed. Check the server configuration and try again.' : error.message);
+        sendJson(response, status, { error: message });
       }
       return;
     }
@@ -250,4 +258,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, extractResumeText, requestResumeReview };
+module.exports = { createServer, extractResumeText, normalizeApiKey, requestResumeReview };

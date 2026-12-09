@@ -1,12 +1,12 @@
 'use strict';
 
-const { extractResumeText, requestResumeReview } = require('../server');
+const { extractResumeText, normalizeApiKey, requestResumeReview } = require('../server');
 
 const MAX_RESUME_BYTES = 3 * 1024 * 1024;
 const MAX_DATA_URL_LENGTH = 4 * 1024 * 1024 + 256;
 
 function createHandler(options = {}) {
-  const apiKey = options.apiKey ?? process.env.OPENAI_API_KEY;
+  const apiKey = normalizeApiKey(options.apiKey ?? process.env.OPENAI_API_KEY);
   const model = options.model ?? process.env.OPENAI_MODEL ?? 'gpt-4o-mini';
   const fetchImplementation = options.fetchImplementation ?? fetch;
 
@@ -57,8 +57,11 @@ function createHandler(options = {}) {
     } catch (error) {
       const status = Number.isInteger(error.status) ? error.status : 502;
       if (status >= 500) console.error('Vercel resume summary request failed:', error.message);
+      const message = error.publicMessage || (status >= 500
+        ? 'Resume review failed. Check the Vercel function logs and API configuration, then retry.'
+        : error.message);
       return response.status(status).json({
-        error: status >= 500 ? 'Resume review failed. Check the Vercel function logs and API configuration, then retry.' : error.message
+        error: message
       });
     }
   };

@@ -66,7 +66,7 @@ test('returns a resume summary and extracted candidate fields', async t => {
     experienceType: 'Experienced'
   };
   const server = createServer({
-    apiKey: 'test-key',
+    apiKey: '  test-key \n',
     fetchImplementation: async (url, options) => {
       assert.equal(url, 'https://api.openai.com/v1/chat/completions');
       assert.equal(options.headers.Authorization, 'Bearer test-key');
@@ -140,12 +140,22 @@ test('Vercel function returns extracted resume fields', async () => {
     location: 'Pune',
     experienceType: 'Experienced'
   };
-  const handler = createHandler({
-    apiKey: 'test-key',
-    fetchImplementation: async () => new Response(JSON.stringify({
-      choices: [{ message: { content: JSON.stringify(expectedReview) } }]
-    }), { status: 200 })
-  });
+  const previousApiKey = process.env.OPENAI_API_KEY;
+  let handler;
+  try {
+    process.env.OPENAI_API_KEY = ' \nBearer test-key \n';
+    handler = createHandler({
+      fetchImplementation: async (url, options) => {
+        assert.equal(options.headers.Authorization, 'Bearer test-key');
+        return new Response(JSON.stringify({
+          choices: [{ message: { content: JSON.stringify(expectedReview) } }]
+        }), { status: 200 });
+      }
+    });
+  } finally {
+    if (previousApiKey === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = previousApiKey;
+  }
   const response = {
     statusCode: 0,
     body: null,
@@ -183,4 +193,40 @@ test('Vercel function returns extracted resume fields', async () => {
       experienceType: 'Experienced'
     }
   });
+});
+
+test('Vercel function explains when OpenAI rejects its API key', async () => {
+  const handler = createHandler({
+    apiKey: 'test-key',
+    fetchImplementation: async (url, options) => {
+      assert.equal(options.headers.Authorization, 'Bearer test-key');
+      return new Response(JSON.stringify({ error: { message: 'Unauthorized' } }), { status: 401 });
+    }
+  });
+  const response = {
+    statusCode: 0,
+    body: null,
+    setHeader() {},
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(value) {
+      this.body = value;
+      return this;
+    }
+  };
+  const content = 'Riya Sharma. Software engineer skilled in JavaScript and databases.';
+
+  await handler({
+    method: 'POST',
+    body: {
+      fileName: 'resume.txt',
+      resumeDataUrl: `data:text/plain;base64,${Buffer.from(content).toString('base64')}`
+    }
+  }, response);
+
+  assert.equal(response.statusCode, 502);
+  assert.match(response.body.error, /OPENAI_API_KEY/);
+  assert.match(response.body.error, /without a Bearer prefix/);
 });
