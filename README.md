@@ -80,7 +80,7 @@ Important parts include:
 - `scheduleAvailability()` schedules an interview and opens Gmail
 - `changePersonStatus()` updates candidate status directly
 
-The APIs in `server.js` and `api/resume-summary.js` extract text from a selected resume and request a short summary plus explicitly stated candidate details from OpenAI. The latter is the Vercel serverless endpoint. The app fills only blank form fields, preserving recruiter-entered values. It does not store resume files on the server. Candidate data and generated summaries remain in browser `localStorage`.
+The APIs in `server.js` and `api/resume-summary.js` extract text from a selected resume and request a short summary plus explicitly stated candidate details from Groq's Llama 3.3 model. The latter is the Vercel serverless endpoint. The app fills only blank form fields, preserving recruiter-entered values. It does not store resume files on the server. Candidate data and generated summaries remain in browser `localStorage`.
 
 ## Candidate Form Fields
 
@@ -122,9 +122,9 @@ Supported file selections:
 - DOCX
 - TXT
 
-Selecting a resume automatically requests a short, factual summary and extracts name, contact details, location, and other fields only when explicitly stated in the resume. The target hiring role, department, package, and experienced/fresher classification are not inferred. Extracted values are added only to blank fields; review them before saving. The **Extract details & summarize** button can retry the extraction. Resume text is sent to OpenAI after a resume is selected. The feature does not score candidates or recommend hiring decisions. Check that you have permission to process and share each resume with your AI provider before using this feature.
+Selecting a resume automatically requests a short, factual summary and extracts name, contact details, location, and other fields only when explicitly stated in the resume. The target hiring role, department, package, and experienced/fresher classification are not inferred. Extracted values are added only to blank fields; review them before saving. The **Extract details & summarize** button can retry the extraction. Resume text is sent to Groq after a resume is selected. The feature does not score candidates or recommend hiring decisions. Check that you have permission to process and share each resume with your AI provider before using this feature.
 
-The OpenAI API key must be configured on the backend; never put it in `app.js` or other browser code. OpenAI may process submitted resume text under the terms of the account and service being used.
+The Groq API key must be configured on the backend; never put it in `app.js` or other browser code. Groq may process submitted resume text under the terms of the account and service being used.
 
 ## Panel Member Availability
 
@@ -207,13 +207,13 @@ Clearing browser data or using another device/browser will not retain the saved 
 
 ## Running the Website
 
-For Vercel, import the repository with the project root set to this folder. Vercel deploys `api/resume-summary.js` as the `/api/resume-summary` function. In the Vercel project settings, add `OPENAI_API_KEY` as an environment variable for Production (and Preview if required), then redeploy. Resume review accepts files up to 3 MB because the file is sent as Base64 JSON. Keep the key out of frontend files and Git.
+For Vercel, import the repository with the project root set to this folder. Vercel deploys `api/resume-summary.js` as the `/api/resume-summary` function. In the Vercel project settings, add `GROQ_API_KEY` as an environment variable for Production (and Preview if required), then redeploy. Resume review uses the Groq model `llama-3.3-70b-versatile`; Groq currently requires eligible enterprise access for this model. Resume review accepts files up to 3 MB because the file is sent as Base64 JSON. Keep the key out of frontend files and Git.
 
 For local development, install Node.js 20 or newer, then install dependencies and start the combined app and API:
 
 ```powershell
 npm install
-$env:OPENAI_API_KEY = "your-server-side-api-key"
+$env:GROQ_API_KEY = "your-server-side-api-key"
 npm start
 ```
 

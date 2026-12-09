@@ -6,8 +6,8 @@ const MAX_RESUME_BYTES = 3 * 1024 * 1024;
 const MAX_DATA_URL_LENGTH = 4 * 1024 * 1024 + 256;
 
 function createHandler(options = {}) {
-  const apiKey = normalizeApiKey(options.apiKey ?? process.env.OPENAI_API_KEY);
-  const model = options.model ?? process.env.OPENAI_MODEL ?? 'gpt-4o-mini';
+  const apiKey = normalizeApiKey(options.apiKey ?? process.env.GROQ_API_KEY);
+  const model = options.model ?? process.env.GROQ_MODEL ?? 'llama-3.3-70b-versatile';
   const fetchImplementation = options.fetchImplementation ?? fetch;
 
   return async function resumeSummaryHandler(request, response) {
@@ -21,7 +21,7 @@ function createHandler(options = {}) {
 
     if (!apiKey) {
       return response.status(503).json({
-        error: 'Resume review is not configured. Add OPENAI_API_KEY in Vercel Project Settings > Environment Variables, then redeploy.'
+        error: 'Resume review is not configured. Add GROQ_API_KEY in Vercel Project Settings > Environment Variables, then redeploy.'
       });
     }
 

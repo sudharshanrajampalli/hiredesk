@@ -122,7 +122,7 @@ async function extractResumeText(fileName, dataUrl) {
 }
 
 async function requestResumeReview({ apiKey, model, role, department, resumeText, fetchImplementation }) {
-  const response = await fetchImplementation('https://api.openai.com/v1/chat/completions', {
+  const response = await fetchImplementation('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -132,7 +132,7 @@ async function requestResumeReview({ apiKey, model, role, department, resumeText
     body: JSON.stringify({
       model,
       temperature: 0.2,
-      max_tokens: 500,
+      max_completion_tokens: 500,
       response_format: { type: 'json_object' },
       messages: [
         {
@@ -148,10 +148,10 @@ async function requestResumeReview({ apiKey, model, role, department, resumeText
   });
 
   if (!response.ok) {
-    const error = new Error(`OpenAI request failed with status ${response.status}`);
+    const error = new Error(`Groq request failed with status ${response.status}`);
     error.status = 502;
     if (response.status === 401) {
-      error.publicMessage = 'OpenAI rejected OPENAI_API_KEY. Verify it is a valid, active API key without a Bearer prefix in Vercel Project Settings > Environment Variables, then redeploy.';
+      error.publicMessage = 'Groq rejected GROQ_API_KEY. Verify it is a valid, active Groq API key without a Bearer prefix in Vercel Project Settings > Environment Variables, then redeploy.';
     }
     throw error;
   }
@@ -188,15 +188,15 @@ async function requestResumeReview({ apiKey, model, role, department, resumeText
 }
 
 function createServer(options = {}) {
-  const apiKey = normalizeApiKey(options.apiKey ?? process.env.OPENAI_API_KEY);
-  const model = options.model ?? process.env.OPENAI_MODEL ?? 'gpt-4o-mini';
+  const apiKey = normalizeApiKey(options.apiKey ?? process.env.GROQ_API_KEY);
+  const model = options.model ?? process.env.GROQ_MODEL ?? 'llama-3.3-70b-versatile';
   const fetchImplementation = options.fetchImplementation ?? fetch;
 
   return http.createServer(async (request, response) => {
     const requestUrl = new URL(request.url, 'http://localhost');
     if (request.method === 'POST' && requestUrl.pathname === '/api/resume-summary') {
       if (!apiKey) {
-        sendJson(response, 503, { error: 'Resume review is not configured. Set OPENAI_API_KEY on the server.' });
+        sendJson(response, 503, { error: 'Resume review is not configured. Set GROQ_API_KEY on the server.' });
         return;
       }
       try {

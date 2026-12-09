@@ -50,7 +50,7 @@ test('serves the app and returns an explicit configuration error without an API 
     body: JSON.stringify({})
   });
   assert.equal(response.status, 503);
-  assert.match((await response.json()).error, /OPENAI_API_KEY/);
+  assert.match((await response.json()).error, /GROQ_API_KEY/);
 });
 
 test('returns a resume summary and extracted candidate fields', async t => {
@@ -68,9 +68,11 @@ test('returns a resume summary and extracted candidate fields', async t => {
   const server = createServer({
     apiKey: '  test-key \n',
     fetchImplementation: async (url, options) => {
-      assert.equal(url, 'https://api.openai.com/v1/chat/completions');
+      assert.equal(url, 'https://api.groq.com/openai/v1/chat/completions');
       assert.equal(options.headers.Authorization, 'Bearer test-key');
       const request = JSON.parse(options.body);
+      assert.equal(request.model, 'llama-3.3-70b-versatile');
+      assert.equal(request.max_completion_tokens, 500);
       assert.match(request.messages[1].content, /resume text/i);
       return new Response(JSON.stringify({
         choices: [{ message: { content: JSON.stringify(expectedReview) } }]
@@ -106,7 +108,7 @@ test('returns a resume summary and extracted candidate fields', async t => {
   });
 });
 
-test('Vercel function explains missing API key configuration', async () => {
+test('Vercel function explains missing Groq API key configuration', async () => {
   const handler = createHandler({ apiKey: '' });
   const response = {
     statusCode: 0,
@@ -125,7 +127,7 @@ test('Vercel function explains missing API key configuration', async () => {
   await handler({ method: 'POST', body: {} }, response);
 
   assert.equal(response.statusCode, 503);
-  assert.match(response.body.error, /Vercel Project Settings/);
+  assert.match(response.body.error, /GROQ_API_KEY/);
 });
 
 test('Vercel function returns extracted resume fields', async () => {
@@ -140,10 +142,10 @@ test('Vercel function returns extracted resume fields', async () => {
     location: 'Pune',
     experienceType: 'Experienced'
   };
-  const previousApiKey = process.env.OPENAI_API_KEY;
+  const previousApiKey = process.env.GROQ_API_KEY;
   let handler;
   try {
-    process.env.OPENAI_API_KEY = ' \nBearer test-key \n';
+    process.env.GROQ_API_KEY = ' \nBearer test-key \n';
     handler = createHandler({
       fetchImplementation: async (url, options) => {
         assert.equal(options.headers.Authorization, 'Bearer test-key');
@@ -153,8 +155,8 @@ test('Vercel function returns extracted resume fields', async () => {
       }
     });
   } finally {
-    if (previousApiKey === undefined) delete process.env.OPENAI_API_KEY;
-    else process.env.OPENAI_API_KEY = previousApiKey;
+    if (previousApiKey === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = previousApiKey;
   }
   const response = {
     statusCode: 0,
@@ -195,7 +197,7 @@ test('Vercel function returns extracted resume fields', async () => {
   });
 });
 
-test('Vercel function explains when OpenAI rejects its API key', async () => {
+test('Vercel function explains when Groq rejects its API key', async () => {
   const handler = createHandler({
     apiKey: 'test-key',
     fetchImplementation: async (url, options) => {
@@ -227,6 +229,6 @@ test('Vercel function explains when OpenAI rejects its API key', async () => {
   }, response);
 
   assert.equal(response.statusCode, 502);
-  assert.match(response.body.error, /OPENAI_API_KEY/);
+  assert.match(response.body.error, /GROQ_API_KEY/);
   assert.match(response.body.error, /without a Bearer prefix/);
 });
