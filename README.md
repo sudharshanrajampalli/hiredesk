@@ -80,7 +80,7 @@ Important parts include:
 - `scheduleAvailability()` schedules an interview and opens Gmail
 - `changePersonStatus()` updates candidate status directly
 
-The APIs in `server.js` and `api/resume-summary.js` extract text from a selected resume and request a short summary plus explicitly stated candidate details from Groq's Llama 3.3 model. The latter is the Vercel serverless endpoint. The app fills only blank form fields, preserving recruiter-entered values. It does not store resume files on the server. Candidate data and generated summaries remain in browser `localStorage`.
+The APIs in `server.js` and `api/resume-summary.js` extract text from a selected resume and request a short summary plus explicitly stated candidate details from Groq's hosted `openai/gpt-oss-120b` model. The latter is the Vercel serverless endpoint. The app fills only blank form fields, preserving recruiter-entered values. It does not store resume files on the server. Candidate data and generated summaries remain in browser `localStorage`.
 
 ## Candidate Form Fields
 
@@ -207,7 +207,7 @@ Clearing browser data or using another device/browser will not retain the saved 
 
 ## Running the Website
 
-For Vercel, import the repository with the project root set to this folder. Vercel deploys `api/resume-summary.js` as the `/api/resume-summary` function. In the Vercel project settings, add `GROQ_API_KEY` as an environment variable for Production (and Preview if required), then redeploy. Resume review uses the Groq model `llama-3.3-70b-versatile`; Groq currently requires eligible enterprise access for this model. Resume review accepts files up to 3 MB because the file is sent as Base64 JSON. Keep the key out of frontend files and Git.
+For Vercel, import the repository with the project root set to this folder. Vercel deploys `api/resume-summary.js` as the `/api/resume-summary` function. In the Vercel project settings, add `GROQ_API_KEY` as an environment variable for Production (and Preview if required), then redeploy. Resume review defaults to Groq's hosted `openai/gpt-oss-120b` model; set `GROQ_MODEL` if you want to use another model available to your Groq account. Resume review accepts files up to 3 MB because the file is sent as Base64 JSON. Keep the key out of frontend files and Git.
 
 For local development, install Node.js 20 or newer, then install dependencies and start the combined app and API:
 

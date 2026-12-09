@@ -7,7 +7,7 @@ const MAX_DATA_URL_LENGTH = 4 * 1024 * 1024 + 256;
 
 function createHandler(options = {}) {
   const apiKey = normalizeApiKey(options.apiKey ?? process.env.GROQ_API_KEY);
-  const model = options.model ?? process.env.GROQ_MODEL ?? 'llama-3.3-70b-versatile';
+  const model = options.model ?? process.env.GROQ_MODEL ?? 'openai/gpt-oss-120b';
   const fetchImplementation = options.fetchImplementation ?? fetch;
 
   return async function resumeSummaryHandler(request, response) {

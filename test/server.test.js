@@ -71,7 +71,7 @@ test('returns a resume summary and extracted candidate fields', async t => {
       assert.equal(url, 'https://api.groq.com/openai/v1/chat/completions');
       assert.equal(options.headers.Authorization, 'Bearer test-key');
       const request = JSON.parse(options.body);
-      assert.equal(request.model, 'llama-3.3-70b-versatile');
+      assert.equal(request.model, 'openai/gpt-oss-120b');
       assert.equal(request.max_completion_tokens, 500);
       assert.match(request.messages[1].content, /resume text/i);
       return new Response(JSON.stringify({

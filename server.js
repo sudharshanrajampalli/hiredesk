@@ -189,7 +189,7 @@ async function requestResumeReview({ apiKey, model, role, department, resumeText
 
 function createServer(options = {}) {
   const apiKey = normalizeApiKey(options.apiKey ?? process.env.GROQ_API_KEY);
-  const model = options.model ?? process.env.GROQ_MODEL ?? 'llama-3.3-70b-versatile';
+  const model = options.model ?? process.env.GROQ_MODEL ?? 'openai/gpt-oss-120b';
   const fetchImplementation = options.fetchImplementation ?? fetch;
 
   return http.createServer(async (request, response) => {
